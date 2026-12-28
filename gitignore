@@ -1,0 +1,44 @@
+# Build output
+bin/
+obj/
+exe/
+publish/
+[Dd]ebug/
+[Rr]elease/
+x64/
+*.pdb
+
+# Visual Studio / Rider / VS Code
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.userprefs
+*.rsuser
+*.DotSettings.user
+launchSettings.json
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+
+# Logs and temp
+*.log
+*.tmp
+*.cache
+
+# Local secrets and signing keys
+.env
+.env.*
+*.pfx
+*.snk
+*.key
+*.pem
+secrets.json
+
+# OS files
+Thumbs.db
+desktop.ini
+.DS_Store
