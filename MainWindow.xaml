@@ -1,0 +1,401 @@
+<Window x:Class="AxiomOptimizer.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:AxiomOptimizer"
+    Title="AXIOM V.017" Icon="Assets/logo.png" Width="1180" Height="720" Loaded="Modern_Loaded" MinWidth="940" MinHeight="600"
+    WindowStartupLocation="CenterScreen" Background="Transparent" WindowStyle="None" AllowsTransparency="True"
+    Foreground="{StaticResource Text}" FontFamily="/Assets/Fonts/#Poppins, Segoe UI" FontSize="13">
+  <WindowChrome.WindowChrome>
+    <WindowChrome CaptionHeight="52" ResizeBorderThickness="6" UseAeroCaptionButtons="False" GlassFrameThickness="0" CornerRadius="16"/>
+  </WindowChrome.WindowChrome>
+
+  <Window.Resources>
+    <DataTemplate DataType="{x:Type local:DashboardViewModel}">
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="20,16,8,8">
+          <DockPanel Margin="0,0,12,16">
+            <StackPanel DockPanel.Dock="Right" Width="300">
+              <TextBlock Text="{Binding Main.GameText}" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,6"/>
+              <Button Content="BOOST GAME" Command="{Binding Main.BoostGame}" Background="{DynamicResource Accent}" FontSize="18" FontWeight="Bold" Padding="32,12"/>
+              <Button Content="Undo boost" Command="{Binding Main.UndoBoost}"/>
+              <TextBlock Text="{Binding Main.BoostReport}" Style="{StaticResource Note}" FontSize="11"/>
+            </StackPanel>
+            <StackPanel>
+              <TextBlock Text="Dashboard" FontSize="30" FontWeight="Bold"/>
+              <TextBlock Text="{Binding Main.Summary}" Style="{StaticResource Note}"/>
+            </StackPanel>
+          </DockPanel>
+
+          <ItemsControl ItemsSource="{Binding Main.Stats}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="4"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border Style="{StaticResource Card}">
+                  <StackPanel>
+                    <TextBlock Text="{Binding Label}" Style="{StaticResource Note}"/>
+                    <local:CountText Number="{Binding Number}" Format="{Binding Format}" FontSize="30" FontWeight="Bold"/>
+                    <TextBlock Text="{Binding Note}" Style="{StaticResource Note}"/>
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+
+            <Border Style="{StaticResource Card}">
+              <StackPanel>
+                <TextBlock Text="Live usage, last 60 seconds (CPU violet, GPU amber)" Style="{StaticResource H2}"/><TextBlock Text="{Binding Main.MonitorStatus}" Style="{StaticResource Note}"/>
+                <Grid Height="150">
+                  <UniformGrid Rows="4">
+                    <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0"/>
+                    <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0"/>
+                    <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0"/>
+                    <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1"/>
+                  </UniformGrid>
+                  <Viewbox Stretch="Fill"><Canvas Width="590" Height="150"><Polyline Points="{Binding Main.CpuLine}" Stroke="{DynamicResource Accent}" StrokeThickness="2"/><Polyline Points="{Binding Main.GpuLine}" Stroke="#FFB84D" StrokeThickness="2"/></Canvas></Viewbox>
+                </Grid>
+              </StackPanel>
+            </Border>
+
+            <Border Grid.Column="1" Style="{StaticResource Card}">
+              <StackPanel>
+                <TextBlock Text="PC check" Style="{StaticResource H2}"/>
+                <TextBlock Style="{StaticResource Note}" Text="{Binding Main.Issues}"/>
+              </StackPanel>
+            </Border>
+
+            <Border Grid.Row="1" Style="{StaticResource Card}">
+              <StackPanel>
+                <TextBlock Text="Results since last optimization" Style="{StaticResource H2}"/>
+                <TextBlock Style="{StaticResource Note}" Text="{Binding Main.Summary}"/>
+              </StackPanel>
+            </Border>
+
+            <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Card}">
+              <StackPanel>
+                <TextBlock Text="Optimization history" Style="{StaticResource H2}"/>
+                <TextBlock Style="{StaticResource Note}" Text="{Binding Main.History, Mode=OneWay}"/>
+              </StackPanel>
+            </Border>
+          </Grid>
+        </StackPanel>
+      </ScrollViewer>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type local:PageViewModel}">
+      <StackPanel Margin="20,16">
+        <TextBlock Text="{Binding Title}" FontSize="30" FontWeight="Bold" Margin="0,0,0,16"/>
+        <Border Style="{StaticResource Card}">
+          <StackPanel>
+            <TextBlock Text="{Binding Stage, StringFormat='Not built yet. Planned for stage {0}.'}" Style="{StaticResource H2}"/>
+            <TextBlock Text="{Binding Summary}" Style="{StaticResource Note}"/>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type local:CheckViewModel}">
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="20,16,8,8">
+          <TextBlock Text="PC check" FontSize="30" FontWeight="Bold"/>
+          <StackPanel Orientation="Horizontal" Margin="0,8,0,12">
+            <Button Content="Check again" Command="{Binding Main.Scan}" Background="{DynamicResource Accent}"/>
+          </StackPanel>
+          <ItemsControl ItemsSource="{Binding Main.Results}">
+            <ItemsControl.ItemTemplate><DataTemplate>
+              <Border Style="{StaticResource Card}"><StackPanel>
+                <TextBlock Style="{StaticResource H2}"><Run Text="{Binding Name, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding Status, Mode=OneWay}"/></TextBlock>
+                <TextBlock Text="{Binding Detail}" Style="{StaticResource Note}"/>
+                <StackPanel Orientation="Horizontal">
+                  <StackPanel.Resources><BooleanToVisibilityConverter x:Key="V"/></StackPanel.Resources>
+                  <Button Content="Use highest refresh rate" Background="{DynamicResource Accent}" Margin="0,8,8,0" Visibility="{Binding CanFix, Converter={StaticResource V}}" Command="{Binding DataContext.FixHz, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                  <Button Content="Undo refresh rate" Margin="0,8,0,0" Visibility="{Binding CanUndo, Converter={StaticResource V}}" Command="{Binding DataContext.UndoHz, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                </StackPanel>
+              </StackPanel></Border>
+            </DataTemplate></ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </ScrollViewer>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type local:TweaksViewModel}">
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="20,16,8,8">
+          <TextBlock Text="Windows tweaks" FontSize="30" FontWeight="Bold"/>
+          <StackPanel Orientation="Horizontal" Margin="0,8,0,4">
+            <Button Content="BEST PERFORMANCE" ToolTip="Applies every tweak listed here" Command="{Binding Main.Best}" Background="{DynamicResource Accent}" Margin="0,0,8,0"/>
+            <Button Content="UNDO ALL" Command="{Binding Main.UndoAll}" Background="{DynamicResource CardBg}"/>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Margin="0,4">
+            <Button Content="GAME FOCUS" Command="{Binding Main.Focus}" Background="{DynamicResource Accent}" Margin="0,0,8,0"/>
+            <Button Content="Restart as administrator" Command="{Binding Main.Elevate}" Background="{DynamicResource CardBg}"/>
+          </StackPanel>
+          <CheckBox Content="Lower background apps’ priority while a game runs" IsChecked="{Binding Main.Calm}" Margin="0,4"/>
+          <Button Content="Close browsers and Spotify" Command="{Binding Main.CloseHeavy}" HorizontalAlignment="Left" Background="{DynamicResource CardBg}"/>
+          <TextBlock Text="{Binding Main.FocusStatus}" Style="{StaticResource Note}"/>
+          <ItemsControl ItemsSource="{Binding Main.Tweaks}">
+            <ItemsControl.GroupStyle><GroupStyle><GroupStyle.HeaderTemplate><DataTemplate>
+              <StackPanel Orientation="Horizontal" Margin="0,10,0,6">
+                <TextBlock Text="{Binding Name}" Style="{StaticResource H2}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                <Button Content="All on" CommandParameter="{Binding Name}" Command="{Binding DataContext.AllOn, RelativeSource={RelativeSource AncestorType=Window}}"/>
+              </StackPanel>
+            </DataTemplate></GroupStyle.HeaderTemplate></GroupStyle></ItemsControl.GroupStyle>
+            <ItemsControl.ItemTemplate><DataTemplate>
+              <Border Style="{StaticResource Card}"><DockPanel>
+                <Button DockPanel.Dock="Right" Width="64" VerticalAlignment="Center" IsEnabled="{Binding Tweak.CanToggle, Mode=OneWay}" CommandParameter="{Binding}" Command="{Binding DataContext.Toggle, RelativeSource={RelativeSource AncestorType=Window}}">
+                  <Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                    <Setter Property="Background" Value="{DynamicResource Line}"/><Setter Property="Content" Value="Off"/>
+                    <Style.Triggers><DataTrigger Binding="{Binding IsOn}" Value="True"><Setter Property="Background" Value="{DynamicResource Accent}"/><Setter Property="Content" Value="On"/></DataTrigger></Style.Triggers>
+                  </Style></Button.Style>
+                </Button>
+                <StackPanel>
+                  <TextBlock Text="{Binding Tweak.Name}" FontWeight="SemiBold"/>
+                  <TextBlock Text="{Binding Tweak.Info}" Style="{StaticResource Note}"/>
+                  <TextBlock Text="{Binding Tweak.State, Mode=OneWay}" Style="{StaticResource Note}" FontSize="11"/>
+                </StackPanel>
+              </DockPanel></Border>
+            </DataTemplate></ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </ScrollViewer>
+    </DataTemplate>
+  <DataTemplate DataType="{x:Type local:ServicesViewModel}">
+      <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="20,16">
+        <TextBlock Text="Services" FontSize="30" FontWeight="Bold"/>
+        <TextBlock Text="Optional Windows services. Windows asks for administrator permission before a change." Style="{StaticResource Note}"/>
+        <StackPanel Orientation="Horizontal" Margin="0,10">
+          <Button Content="Turn off all listed" Command="{Binding AllOff}" Background="{DynamicResource Accent}" Margin="0,0,8,0"/>
+          <Button Content="Undo all" Command="{Binding UndoAll}" Background="{DynamicResource CardBg}"/>
+        </StackPanel>
+        <ItemsControl ItemsSource="{Binding Items}"><ItemsControl.ItemTemplate><DataTemplate>
+          <Border Style="{StaticResource Card}"><DockPanel>
+            <Button DockPanel.Dock="Right" MinWidth="90" VerticalAlignment="Center" Content="{Binding Action, Mode=OneWay}" CommandParameter="{Binding}" Background="{DynamicResource Line}" Command="{Binding DataContext.Toggle, RelativeSource={RelativeSource AncestorType=ScrollViewer}}"/>
+            <StackPanel Margin="0,0,12,0"><TextBlock Text="{Binding Title}" FontWeight="SemiBold"/><TextBlock Text="{Binding Info}" Style="{StaticResource Note}"/></StackPanel>
+          </DockPanel></Border>
+        </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+      </StackPanel></ScrollViewer>
+    </DataTemplate>
+  <DataTemplate DataType="{x:Type local:FpsViewModel}">
+      <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="20,16">
+        <TextBlock Text="FPS test" FontSize="30" FontWeight="Bold"/>
+        <TextBlock Text="{Binding Status}" Style="{StaticResource Note}" TextWrapping="Wrap" Margin="0,4,0,10"/>
+        <Button Content="Find games" Command="{Binding Refresh}" HorizontalAlignment="Left"/>
+        <ComboBox ItemsSource="{Binding Games}" SelectedItem="{Binding Game}" Margin="0,8"/>
+        <Button Content="Measure 60 seconds" Command="{Binding Measure}" Background="{DynamicResource Accent}" HorizontalAlignment="Left"/>
+        <Border Style="{StaticResource Card}" Margin="0,12"><TextBlock Text="{Binding History}"/></Border>
+      </StackPanel></ScrollViewer>
+    </DataTemplate>
+  <DataTemplate DataType="{x:Type local:PresetsViewModel}">
+      <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="20,16">
+        <TextBlock Text="Presets" FontSize="30" FontWeight="Bold"/>
+        <TextBlock Text="{Binding Status}" Style="{StaticResource Note}" Margin="0,4,0,10"/>
+        <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"/>
+        <Button Content="Save my setup and copy code" Command="{Binding Save}" Background="{DynamicResource Accent}" HorizontalAlignment="Left" Margin="0,6"/>
+        <ComboBox ItemsSource="{Binding Saved}" SelectedItem="{Binding Selected}" Margin="0,8"/>
+        <TextBlock Text="Preset code"/>
+        <TextBox Text="{Binding Code, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" MaxHeight="90"/>
+        <Button Content="Import" Command="{Binding Import}" HorizontalAlignment="Left" Margin="0,6"/>
+        <Button Content="Join our Discord" Command="{Binding Join}" HorizontalAlignment="Left"/>
+      </StackPanel></ScrollViewer>
+    </DataTemplate>
+  <DataTemplate DataType="{x:Type local:RaidViewModel}">
+      <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="20,16">
+        <TextBlock Text="Raid Alarm (testing)" FontSize="30" FontWeight="Bold"/>
+        <TextBlock Text="{Binding Status}" Style="{StaticResource Note}" Margin="0,4,0,10"/>
+        <Border Style="{StaticResource Card}"><TextBlock Text="{Binding Alert}" FontSize="24" FontWeight="Bold" TextWrapping="Wrap"/></Border>
+        <Border Style="{StaticResource Card}"><StackPanel><TextBlock Text="Alert me for" Style="{StaticResource H2}"/><CheckBox Content="C4 explosion" IsChecked="{Binding C4}" Margin="0,4"/><CheckBox Content="Dynamite explosion" IsChecked="{Binding Dynamite}" Margin="0,4"/><CheckBox Content="Rocket explosion" IsChecked="{Binding Rocket}" Margin="0,4"/>
+          <CheckBox Content="Show the on-screen banner" IsChecked="{Binding Popup}" Margin="0,8,0,4"/><TextBlock Text="Sensitivity: higher catches more, with more false alarms (applies on Start)" TextWrapping="Wrap" Margin="0,8,0,0"/><Slider Minimum="0" Maximum="100" Value="{Binding Sensitivity}"/>
+        </StackPanel></Border>
+        <StackPanel Orientation="Horizontal"><Button Content="Start listening" Command="{Binding Start}" Background="{DynamicResource Accent}" Margin="0,0,8,0"/><Button Content="Stop" Command="{Binding Stop}" Background="{DynamicResource CardBg}"/></StackPanel>
+        <Border Style="{StaticResource Card}" Margin="0,12,12,0"><StackPanel>
+          <TextBlock Text="Discord alerts (optional)" Style="{StaticResource H2}"/>
+          <TextBlock Text="In your server: Server settings, Integrations, Webhooks, New webhook, pick a channel, Copy URL. Paste it here." Style="{StaticResource Note}"/>
+          <TextBox Text="{Binding Webhook, UpdateSourceTrigger=PropertyChanged}" Margin="0,6"/>
+          <StackPanel Orientation="Horizontal"><Button Content="Save" Command="{Binding SaveHook}"/><Button Content="Send test" Command="{Binding TestHook}"/><Button Content="Turn off" Command="{Binding RemoveHook}"/></StackPanel>
+          <TextBlock Text="Ping me: paste your Discord user ID (leave empty for no ping)" Margin="0,8,0,4"/><TextBox Text="{Binding UserId, UpdateSourceTrigger=LostFocus}"/>
+          <TextBlock Text="Ping a role: paste the role ID (the role must be mentionable)" Margin="0,8,0,4"/><TextBox Text="{Binding RoleId, UpdateSourceTrigger=LostFocus}"/>
+          <CheckBox Content="Attach the last 6 seconds of PC sound (includes voice chat)" IsChecked="{Binding SendAudio}" Margin="0,8"/>
+          <TextBlock Text="{Binding DiscordStatus}" Style="{StaticResource Note}"/>
+        </StackPanel></Border>
+        <Border Style="{StaticResource Card}" Margin="0,0,12,0"><StackPanel>
+          <TextBlock Text="Phone alarm (free)" Style="{StaticResource H2}"/>
+          <TextBlock Text="iPhone: install Bark, copy its test link, paste it here and press Save iPhone." Style="{StaticResource Note}"/>
+          <TextBox Text="{Binding BarkLink, UpdateSourceTrigger=PropertyChanged}" Margin="0,6"/>
+          <Button Content="Save iPhone" Command="{Binding SaveBark}" HorizontalAlignment="Left" Margin="0,0,0,10"/>
+          <TextBlock Text="Android: 1. Install ntfy on your phone. 2. Press Get my alarm code. 3. In ntfy, press + and enter the code. Keep it private." Style="{StaticResource Note}"/>
+          <TextBox Text="{Binding Topic, Mode=OneWay}" IsReadOnly="True" Margin="0,6"/>
+          <StackPanel Orientation="Horizontal" Margin="0,6"><Button Content="Get my alarm code" Command="{Binding SetupPhone}"/><Button Content="Test alarm" Command="{Binding TestPhone}"/><Button Content="Turn off" Command="{Binding RemovePhone}"/></StackPanel>
+          <TextBlock Text="{Binding PhoneStatus}" Style="{StaticResource Note}"/>
+        </StackPanel></Border>
+        <Border Style="{StaticResource Card}" Margin="0,0,12,0"><StackPanel>
+          <TextBlock Text="Phone call (free, through Telegram)" Style="{StaticResource H2}"/>
+          <TextBlock Text="Install Telegram, set a username, send /start to @CallMeBot_txtbot, then enter your username below." Style="{StaticResource Note}"/>
+          <TextBox Text="{Binding TelegramName, UpdateSourceTrigger=PropertyChanged}" Margin="0,6"/>
+          <Button Content="Test call" Command="{Binding TestCall}" HorizontalAlignment="Left"/>
+          <TextBlock Text="{Binding CallStatus}" Style="{StaticResource Note}"/>
+        </StackPanel></Border>
+        <Button Content="Play what it heard last" Command="{Binding PlayLast}" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+        <TextBlock Text="{Binding History}" Style="{StaticResource Note}" Margin="0,10"/>
+      </StackPanel></ScrollViewer>
+    </DataTemplate>
+  <DataTemplate DataType="{x:Type local:SettingsViewModel}">
+      <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="20,16">
+        <TextBlock Text="Settings" FontSize="30" FontWeight="Bold" Margin="0,0,0,10"/>
+        <Border Style="{StaticResource Card}"><StackPanel><TextBlock Text="Look" Style="{StaticResource H2}"/><TextBlock Text="Theme" Margin="0,8,0,4"/><ComboBox ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}"/><TextBlock Text="Display page: where the sliders go" Margin="0,8,0,4"/><ComboBox ItemsSource="{Binding Layouts}" SelectedItem="{Binding Layout}"/><TextBlock Text="Interface size (%)" Margin="0,8,0,4"/><ComboBox ItemsSource="{Binding Scales}" SelectedItem="{Binding UiScale}"/><TextBlock Text="Background picture" Margin="0,8,0,4"/><StackPanel Orientation="Horizontal"><Button Content="Choose my picture" Command="{Binding ChooseBackground}" Margin="0,0,8,0"/><Button Content="Use default" Command="{Binding DefaultBackground}"/></StackPanel></StackPanel></Border>
+        <Border Style="{StaticResource Card}"><StackPanel><CheckBox Content="Start with Windows" IsChecked="{Binding AutoStart}" Margin="0,4"/><CheckBox Content="Open in fullscreen" IsChecked="{Binding Fullscreen}" Margin="0,4"/><CheckBox Content="Keep window on top" IsChecked="{Binding OnTop}" Margin="0,4"/><CheckBox Content="Falling snow" IsChecked="{Binding Snow}" Margin="0,4"/><CheckBox Content="Christmas lights" IsChecked="{Binding Lights}" Margin="0,4"/><CheckBox Content="Tree and gifts" IsChecked="{Binding Decorations}" Margin="0,4"/><CheckBox Content="Christmas countdown (applies when you reopen Display)" IsChecked="{Binding Countdown}" Margin="0,4"/>
+          <TextBlock Text="Page to open first" Margin="0,8,0,4"/><ComboBox ItemsSource="{Binding Pages}" SelectedItem="{Binding StartPage}"/>
+        </StackPanel></Border>
+        <Border Style="{StaticResource Card}" Margin="0,8"><StackPanel>
+          <TextBlock Text="Account" Style="{StaticResource H2}"/>
+          <TextBlock Text="{Binding Who, Mode=OneWay}" TextWrapping="Wrap" Margin="0,4"/>
+          <Button Content="Change profile picture" Command="{Binding ChangePicture}" HorizontalAlignment="Left"/>
+          <TextBlock Text="Tester key" Margin="0,8,0,4"/><TextBox Text="{Binding TesterKey, UpdateSourceTrigger=PropertyChanged}"/>
+          <Button Content="Redeem key" Command="{Binding Redeem}" HorizontalAlignment="Left" Margin="0,6"/>
+          <Button Content="Check for updates" Command="{Binding CheckUpdates}" HorizontalAlignment="Left"/>
+          <TextBlock Text="{Binding Message}" Style="{StaticResource Note}" Margin="0,4"/>
+          <Button Content="Sign out / switch account" Command="{Binding SignOut}" HorizontalAlignment="Left"/>
+        </StackPanel></Border>
+        <Button Content="Open AXIOM data folder" Command="{Binding OpenData}" HorizontalAlignment="Left"/>
+      </StackPanel></ScrollViewer>
+    </DataTemplate>
+  <DataTemplate DataType="{x:Type local:RamViewModel}">
+      <StackPanel Margin="20,16"><TextBlock Text="RAM monitor" FontSize="30" FontWeight="Bold" Margin="0,0,0,12"/><Border Style="{StaticResource Card}"><StackPanel><TextBlock Text="Top apps by memory (shared memory can be counted twice)" Style="{StaticResource H2}"/><TextBlock Text="{Binding Main.TopRam}" FontFamily="Consolas"/></StackPanel></Border></StackPanel>
+    </DataTemplate>
+  <DataTemplate DataType="{x:Type local:CleanerViewModel}">
+      <StackPanel Margin="20,16"><TextBlock Text="Cleaner" FontSize="30" FontWeight="Bold" Margin="0,0,0,12"/><StackPanel Orientation="Horizontal" Margin="0,0,0,12"><Button Content="Scan temp files" Command="{Binding Main.ScanTemp}" Background="{DynamicResource CardBg}" Margin="0,0,8,0"/><Button Content="Delete them" Command="{Binding Main.CleanTemp}" Background="{DynamicResource Accent}"/></StackPanel><TextBlock Text="{Binding Main.CleanReport}" Style="{StaticResource Note}"/></StackPanel>
+    </DataTemplate>
+  <DataTemplate DataType="{x:Type local:DisplayViewModel}"><local:DisplayView/></DataTemplate>
+  <DataTemplate DataType="{x:Type local:CrosshairViewModel}">
+      <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="20,16">
+        <TextBlock Text="Crosshair" FontSize="30" FontWeight="Bold"/>
+        <TextBlock Text="{Binding Status}" Style="{StaticResource Note}" Margin="0,0,0,10"/>
+        <Border Background="#44505A" CornerRadius="18" Height="140"><Path Data="{Binding Shape}" Stroke="{Binding Color}" StrokeThickness="{Binding Thick}" Width="100" Height="100"/></Border>
+        <ComboBox ItemsSource="{Binding Designs}" SelectedItem="{Binding Design}" Margin="0,10"/>
+        <ComboBox ItemsSource="{Binding Colors}" SelectedItem="{Binding Color}"/>
+        <TextBlock Text="Size" Margin="0,8,0,0"/><Slider Minimum="4" Maximum="40" Value="{Binding Size}"/>
+        <TextBlock Text="Thickness"/><Slider Minimum="1" Maximum="6" Value="{Binding Thick}" IsSnapToTickEnabled="True"/>
+        <TextBlock Text="Center gap"/><Slider Minimum="0" Maximum="15" Value="{Binding Gap}" IsSnapToTickEnabled="True"/>
+        <CheckBox Content="Show on screen" IsChecked="{Binding Shown}"/>
+        <CheckBox Content="Toggle with Ctrl+Alt+Shift+F11" IsChecked="{Binding Hotkey}"/>
+        <TextBlock Text="Pro-style presets" Style="{StaticResource H2}" Margin="0,12,0,6"/>
+        <ItemsControl ItemsSource="{Binding Presets}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate><DataTemplate>
+            <Button Content="{Binding Name}" CommandParameter="{Binding Code}" Margin="0,0,8,8" Background="{DynamicResource CardBg}" Command="{Binding DataContext.UsePreset, RelativeSource={RelativeSource AncestorType=ScrollViewer}}"/>
+          </DataTemplate></ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Text="Share code (copy it, or paste a friend’s and press Tab)" Margin="0,10,0,4"/>
+        <TextBox Text="{Binding Code, UpdateSourceTrigger=LostFocus}"/>
+      </StackPanel></ScrollViewer>
+    </DataTemplate>
+  <DataTemplate DataType="{x:Type local:ResolutionViewModel}">
+      <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="20,16">
+        <TextBlock Text="Resolution" FontSize="30" FontWeight="Bold"/>
+        <TextBlock Style="{StaticResource Note}" Margin="0,4,0,12" Text="Changes your main display until you reset or close AXIOM. For no black bars, set GPU scaling to Full-screen in your GPU control panel. Stretched narrows what you see, and some games ignore or block it."/>
+        <ItemsControl ItemsSource="{Binding Presets}"><ItemsControl.ItemTemplate><DataTemplate>
+          <Button Margin="0,0,0,8" Background="{DynamicResource CardBg}" CommandParameter="{Binding}" Command="{Binding DataContext.Apply, RelativeSource={RelativeSource AncestorType=ScrollViewer}}">
+            <TextBlock><Run Text="{Binding W, Mode=OneWay}"/><Run Text="×"/><Run Text="{Binding H, Mode=OneWay}"/><Run Text="   "/><Run Text="{Binding Label, Mode=OneWay}"/></TextBlock>
+          </Button>
+        </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+        <Button Content="Back to my resolution" Command="{Binding Reset}" Background="{DynamicResource Accent}"/>
+      </StackPanel></ScrollViewer>
+    </DataTemplate>
+  <DataTemplate DataType="{x:Type local:StartupViewModel}">
+      <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="20,16">
+        <TextBlock Text="Startup apps" FontSize="30" FontWeight="Black"/>
+        <TextBlock Text="Your account’s registry startup entries. Every change can be restored." Style="{StaticResource Note}"/>
+        <StackPanel Orientation="Horizontal" Margin="0,10">
+          <Button Content="TURN ALL OFF" Command="{Binding AllOff}" Background="{DynamicResource Accent}" Margin="0,0,8,0"/>
+          <Button Content="Restore all" Command="{Binding RestoreAll}" Background="{DynamicResource CardBg}"/>
+        </StackPanel>
+        <ItemsControl ItemsSource="{Binding Items}"><ItemsControl.ItemTemplate><DataTemplate>
+          <Border Style="{StaticResource Card}"><DockPanel>
+            <Button DockPanel.Dock="Right" MinWidth="90" Content="{Binding Action, Mode=OneWay}" CommandParameter="{Binding}" Background="{DynamicResource Line}" Command="{Binding DataContext.Toggle, RelativeSource={RelativeSource AncestorType=ScrollViewer}}"/>
+            <StackPanel><TextBlock Text="{Binding Name}" FontWeight="SemiBold"/><TextBlock Text="{Binding Info, Mode=OneWay}" Style="{StaticResource Note}"/></StackPanel>
+          </DockPanel></Border>
+        </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+      </StackPanel></ScrollViewer>
+    </DataTemplate>
+  </Window.Resources>
+
+  <Grid x:Name="Root">
+    <Grid.Style>
+      <Style TargetType="Grid">
+        <Setter Property="Background" Value="{DynamicResource Bg}"/>
+        <Style.Triggers>
+          <DataTrigger Binding="{Binding WindowState, RelativeSource={RelativeSource AncestorType=Window}}" Value="Maximized">
+            <Setter Property="Margin" Value="0"/>
+          </DataTrigger>
+        </Style.Triggers>
+      </Style>
+    </Grid.Style>
+    <Grid.RowDefinitions><RowDefinition Height="60"/><RowDefinition/><RowDefinition Height="38"/></Grid.RowDefinitions>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="220"/><ColumnDefinition/></Grid.ColumnDefinitions>
+
+    <Image Grid.RowSpan="3" Grid.ColumnSpan="2" x:Name="BgArt" Source="Assets/bg.png" Stretch="UniformToFill"/>
+    <Border Grid.ColumnSpan="2" Background="{DynamicResource Side}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
+          <Button Content="💬" ToolTip="Join our Discord" Click="Discord_Click" Style="{StaticResource Chrome}"/>
+          <Button Content="⛶" ToolTip="Fullscreen (F11)" Click="Full_Click" Style="{StaticResource Chrome}"/>
+          <Button Content="—" ToolTip="Minimize" Click="Minimize_Click" Style="{StaticResource Chrome}"/>
+          <Button Content="✕" ToolTip="Close" Click="Close_Click" Style="{StaticResource Chrome}"/>
+        </StackPanel>
+        <Grid DockPanel.Dock="Right" Width="360" Margin="0,0,20,0" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True">
+          <TextBox x:Name="SearchBox" Height="36" Padding="10,7,60,0" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" ToolTip="Search settings, presets, tweaks and services"/>
+          <TextBlock Text="Ctrl K" Style="{StaticResource Note}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0" IsHitTestVisible="False"/>
+          <Popup PlacementTarget="{Binding ElementName=SearchBox}" Placement="Bottom" IsOpen="{Binding HasHits, Mode=OneWay}" AllowsTransparency="True">
+            <Border Width="360" Background="#F21A0A10" BorderBrush="#6B2632" BorderThickness="1" CornerRadius="12" Padding="4">
+              <ListBox x:Name="Results" ItemsSource="{Binding Hits}" Background="Transparent" BorderThickness="0" Foreground="White">
+                <ListBox.ItemTemplate><DataTemplate><StackPanel><TextBlock Text="{Binding Title}" FontWeight="SemiBold"/><TextBlock Text="{Binding Where}" FontSize="11" Opacity="0.65"/></StackPanel></DataTemplate></ListBox.ItemTemplate>
+              </ListBox>
+            </Border>
+          </Popup>
+        </Grid>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="18,0">
+          <Image Source="Assets/logo.png" Width="44" Height="44"/>
+          <TextBlock Text="AXIOM" FontSize="19" FontWeight="Black" Margin="12,0,8,0"/>
+          <TextBlock Text="V.017" Foreground="{DynamicResource Muted}" VerticalAlignment="Center"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <Border Grid.Row="1" Background="{DynamicResource Side}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0">
+      <DockPanel><local:ProfileCard x:Name="Card" DockPanel.Dock="Bottom"/><Grid><Image x:Name="TreeArt" Source="pack://application:,,,/Assets/xmas/tree.png" IsHitTestVisible="False" Height="230" HorizontalAlignment="Right" VerticalAlignment="Bottom" Opacity="0.4"/>
+      <ListBox ItemsSource="{Binding Pages}" SelectedItem="{Binding Current}" Background="Transparent" BorderThickness="0"
+               Foreground="{StaticResource Text}" Margin="8,2" Padding="0" ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+        <ListBox.GroupStyle>
+          <GroupStyle>
+            <GroupStyle.HeaderTemplate>
+              <DataTemplate><TextBlock Text="{Binding Name}" Style="{StaticResource Note}" Margin="12,7,0,2"/></DataTemplate>
+            </GroupStyle.HeaderTemplate>
+          </GroupStyle>
+        </ListBox.GroupStyle>
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <StackPanel Orientation="Horizontal">
+              <Image Source="{Binding IconFile}" Width="28" Height="28" Margin="0,0,10,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+              <TextBlock Text="{Binding Title}" FontSize="14" VerticalAlignment="Center"/>
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      </Grid></DockPanel>
+    </Border>
+
+    <ContentControl x:Name="PageHost" Grid.Row="1" Grid.Column="1" Content="{Binding Current}" Focusable="False"/>
+    <Border Grid.Row="2" Grid.ColumnSpan="2" Background="{DynamicResource Side}" BorderBrush="{DynamicResource Edge}" BorderThickness="0,1,0,0" Padding="16,0">
+      <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Visibility="Collapsed">
+        <CheckBox x:Name="AutoStart" Content="Start with Windows" Click="AutoStart_Click" Margin="0,0,28,0"/>
+        <CheckBox x:Name="SnowOn" Content="Snow" IsChecked="True" Click="Snow_Click"/>
+      </StackPanel>
+    </Border>
+    <local:Lights x:Name="LightArt" Grid.Column="1" VerticalAlignment="Bottom" Margin="0,0,0,-6"/>
+    <Image Source="pack://application:,,,/Assets/xmas/snow.png" IsHitTestVisible="False" Grid.Row="2" Grid.ColumnSpan="2" Stretch="Fill" Height="14" VerticalAlignment="Top" Margin="0,-8,0,0"/>
+    <Image x:Name="GiftArt" Source="pack://application:,,,/Assets/xmas/gifts.png" IsHitTestVisible="False" Grid.Row="1" Grid.RowSpan="2" Grid.Column="1" Height="72" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,6,6"/>
+    <local:Snow x:Name="Flakes" Grid.RowSpan="3" Grid.ColumnSpan="2"/>
+    <local:Launcher x:Name="Gate" Grid.RowSpan="3" Grid.ColumnSpan="2" Panel.ZIndex="50"/>
+  </Grid>
+</Window>
